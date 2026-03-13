@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ejercicio 1 — Base de Datos SQL</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #13161e;
+    --card: #1a1e2a;
+    --border: #252a38;
+    --accent: #00e5ff;
+    --accent2: #7c3aed;
+    --accent3: #f59e0b;
+    --green: #10b981;
+    --red: #ef4444;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --tag-bg: #1e293b;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    padding: 40px 20px 80px;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 60px;
+    position: relative;
+  }
+  .header::before {
+    content: '';
+    display: block;
+    width: 2px;
+    height: 40px;
+    background: linear-gradient(to bottom, transparent, var(--accent));
+    margin: 0 auto 16px;
+  }
+  .badge {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    color: #fff;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+  }
+  .header h1 {
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 800;
+    background: linear-gradient(135deg, #fff 30%, var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.1;
+  }
+  .header p {
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: 1rem;
+    font-weight: 400;
+  }
+
+  /* Timeline */
+  .timeline {
+    max-width: 860px;
+    margin: 0 auto;
+    position: relative;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 28px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: linear-gradient(to bottom, var(--accent), var(--accent2), transparent);
+  }
+
+  .step {
+    display: flex;
+    gap: 24px;
+    margin-bottom: 36px;
+    animation: fadeUp 0.5s ease both;
+  }
+  .step:nth-child(1) { animation-delay: 0.05s; }
+  .step:nth-child(2) { animation-delay: 0.1s; }
+  .step:nth-child(3) { animation-delay: 0.15s; }
+  .step:nth-child(4) { animation-delay: 0.2s; }
+  .step:nth-child(5) { animation-delay: 0.25s; }
+  .step:nth-child(6) { animation-delay: 0.3s; }
+  .step:nth-child(7) { animation-delay: 0.35s; }
+  .step:nth-child(8) { animation-delay: 0.4s; }
+  .step:nth-child(9) { animation-delay: 0.45s; }
+  .step:nth-child(10) { animation-delay: 0.5s; }
+  .step:nth-child(11) { animation-delay: 0.55s; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .step-number {
+    flex-shrink: 0;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--card);
+    border: 2px solid var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--accent);
+    position: relative;
+    z-index: 1;
+    box-shadow: 0 0 20px rgba(0,229,255,0.15);
+  }
+  .step-number.purple { border-color: var(--accent2); color: var(--accent2); box-shadow: 0 0 20px rgba(124,58,237,0.15); }
+  .step-number.amber { border-color: var(--accent3); color: var(--accent3); box-shadow: 0 0 20px rgba(245,158,11,0.15); }
+  .step-number.green { border-color: var(--green); color: var(--green); box-shadow: 0 0 20px rgba(16,185,129,0.15); }
+  .step-number.red { border-color: var(--red); color: var(--red); box-shadow: 0 0 20px rgba(239,68,68,0.15); }
+
+  .step-content {
+    flex: 1;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .step-content::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+  }
+  .step-content.purple::before { background: linear-gradient(90deg, var(--accent2), transparent); }
+  .step-content.amber::before { background: linear-gradient(90deg, var(--accent3), transparent); }
+  .step-content.green::before { background: linear-gradient(90deg, var(--green), transparent); }
+  .step-content.red::before { background: linear-gradient(90deg, var(--red), transparent); }
+
+  .step-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .step-desc {
+    font-size: 0.875rem;
+    color: var(--muted);
+    margin-bottom: 16px;
+    font-weight: 400;
+    line-height: 1.6;
+  }
+
+  /* Tag */
+  .op-tag {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 6px;
+    background: rgba(0,229,255,0.1);
+    color: var(--accent);
+    border: 1px solid rgba(0,229,255,0.2);
+  }
+  .op-tag.insert { background: rgba(16,185,129,0.1); color: var(--green); border-color: rgba(16,185,129,0.2); }
+  .op-tag.alter { background: rgba(124,58,237,0.1); color: #a78bfa; border-color: rgba(124,58,237,0.2); }
+  .op-tag.rename { background: rgba(245,158,11,0.1); color: var(--accent3); border-color: rgba(245,158,11,0.2); }
+  .op-tag.drop { background: rgba(239,68,68,0.1); color: var(--red); border-color: rgba(239,68,68,0.2); }
+
+  /* Code block */
+  .code-block {
+    background: #0a0c12;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 12px;
+  }
+  .code-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 16px;
+    background: #111420;
+    border-bottom: 1px solid var(--border);
+  }
+  .code-dots { display: flex; gap: 6px; }
+  .code-dots span {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+  }
+  .code-dots span:nth-child(1) { background: #ef4444; }
+  .code-dots span:nth-child(2) { background: #f59e0b; }
+  .code-dots span:nth-child(3) { background: #10b981; }
+  .code-lang {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+  pre {
+    padding: 18px 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82rem;
+    line-height: 1.8;
+    color: #cbd5e1;
+    overflow-x: auto;
+    white-space: pre;
+  }
+  .kw { color: #7c3aed; font-weight: 600; }
+  .kw2 { color: #00e5ff; font-weight: 600; }
+  .str { color: #10b981; }
+  .num { color: #f59e0b; }
+  .cmt { color: #475569; font-style: italic; }
+  .col { color: #f8a4d8; }
+  .tbl { color: #60a5fa; font-weight: 600; }
+
+  /* Table viz */
+  .table-viz {
+    margin-top: 14px;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .table-viz table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+  }
+  .table-viz th {
+    background: #1e293b;
+    color: var(--accent);
+    font-weight: 600;
+    padding: 8px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    letter-spacing: 0.5px;
+  }
+  .table-viz td {
+    padding: 7px 14px;
+    color: #94a3b8;
+    border-bottom: 1px solid #1a1e2a;
+  }
+  .table-viz tr:last-child td { border-bottom: none; }
+  .table-viz tr.new-row td { color: var(--green); background: rgba(16,185,129,0.04); }
+  .table-viz .null-val { color: #334155; font-style: italic; }
+
+  /* Final note */
+  .final-note {
+    max-width: 860px;
+    margin: 40px auto 0;
+    background: linear-gradient(135deg, rgba(124,58,237,0.08), rgba(0,229,255,0.05));
+    border: 1px solid rgba(0,229,255,0.15);
+    border-radius: 16px;
+    padding: 24px 28px;
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+  }
+  .final-note .icon { font-size: 1.5rem; flex-shrink: 0; margin-top: 2px; }
+  .final-note h3 { font-size: 1rem; font-weight: 700; color: #fff; margin-bottom: 6px; }
+  .final-note p { font-size: 0.85rem; color: var(--muted); line-height: 1.7; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="badge">SQL · Ejercicio 1</div>
+  <h1>Base de Datos<br>Productos1</h1>
+  <p>Guía visual paso a paso con código SQL</p>
+</div>
+
+<div class="timeline">
+
+  <!-- PASO 1 -->
+  <div class="step">
+    <div class="step-number">01</div>
+    <div class="step-content">
+      <div class="step-title"><span class="op-tag">CREATE TABLE</span> Crear la tabla</div>
+      <div class="step-desc">Se crea la tabla <strong>Productos1</strong> con las 4 columnas requeridas. Usamos TEXT para todos los campos inicialmente (el tipo de Precio se puede refinar después).</div>
+      <div class="code-block">
+        <div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">SQL</span></div>
+        <pre><span class="kw">CREATE TABLE</span> <span class="tbl">Productos1</span> (
+    <span class="col">Codigo</span>       <span class="kw2">TEXT</span>,
+    <span class="col">Nombre</span>       <span class="kw2">TEXT</span>,
+    <span class="col">Precio</span>       <span class="kw2">TEXT</span>,
+    <span class="col">Fecha_de_Alta</span> <span class="kw2">TEXT</span>
+);</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- PASO 2 -->
+  <div class="step">
+    <div class="step-number green">02</div>
+    <div class="step-content green">
+      <div class="step-title"><span class="op-tag insert">INSERT</span> Introducir 3 filas de datos</div>
+      <div class="step-desc">Insertamos los tres registros indicados en el ejercicio con <code>INSERT INTO</code>.</div>
+      <div class="code-block">
+        <div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">SQL</span></div>
+        <pre><span class="kw">INSERT INTO</span> <span class="tbl">Productos1</span> (<span class="col">Codigo</span>, <span class="col">Nombre</span>, <span class="col">Precio</span>, <span class="col">Fecha_de_Alta</span>)
+<span class="kw">VALUES</span>
+    (<span class="str">'a01'</span>, <span class="str">'Afilador'</span>,       <span class="str">'2.50'</span>, <span class="str">'2007-11-02'</span>),
+    (<span class="str">'s01'</span>, <span class="str">'Silla mod. ZAZ'</span>, <span class="str">'20'</span>,   <span class="str">'2007-11-03'</span>),
+    (<span class="str">'s02'</span>, <span class="str">'Silla mod. XAX'</span>, <span class="str">'25'</span>,   <span class="str">'2007-11-03'</span>);</pre>
+      </div>
+      <div class="table-viz">
+        <table>
+          <tr><th>Codigo</th><th>Nombre</th><th>Precio</th><th>Fecha_de_Alta</th></tr>
+          <tr><td>a01</td><td>Afilador</td><td>2.50</td><td>2007-11-02</td></tr>
+          <tr><td>s01</td><td>Silla mod. ZAZ</td><td>20</td><td>2007-11-03</td></tr>
+          <tr><td>s02</td><td>Silla mod. XAX</td><td>25</td><td>2007-11-03</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- PASO 3 -->
+  <div class="step">
+    <div class="step-number amber">03</div>
+    <div class="step-content amber">
+      <div class="step-title"><span class="op-tag rename">RENAME</span> Renombrar la tabla</div>
+      <div class="step-desc">Se renombra la tabla de <strong>Productos1</strong> a <strong>Productosrenombrada</strong>. La sintaxis varía según el motor SQL:</div>
+      <div class="code-block">
+        <div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">SQLite / MySQL</span></div>
+        <pre><span class="kw">ALTER TABLE</span> <span class="tbl">Productos1</span>
+<span class="kw">RENAME TO</span> <span class="tbl">Productosrenombrada</span>;</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- PASO 4 -->
+  <div class="step">
+    <div class="step-number green">04</div>
+    <div class="step-content green">
+      <div class="step-title"><span class="op-tag insert">INSERT</span> Añadir nueva fila</div>
+      <div class="step-desc">Insertamos el nuevo registro B02 en la tabla <strong>ya renombrada</strong>.</div>
+      <div class="code-block">
+        <div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">SQL</span></div>
+        <pre><span class="kw">INSERT INTO</span> <span class="tbl">Productosrenombrada</span> (<span class="col">Codigo</span>, <span class="col">Nombre</span>, <span class="col">Precio</span>, <span class="col">Fecha_de_Alta</span>)
+<span class="kw">VALUES</span> (<span class="str">'B02'</span>, <span class="str">'Carrito'</span>, <span class="str">'30.5'</span>, <span class="str">'2007-11-04'</span>);</pre>
+      </div>
+      <div class="table-viz">
+        <table>
+          <tr><th>Codigo</th><th>Nombre</th><th>Precio</th><th>Fecha_de_Alta</th></tr>
+          <tr><td>a01</td><td>Afilador</td><td>2.50</td><td>2007-11-02</td></tr>
+          <tr><td>s01</td><td>Silla mod. ZAZ</td><td>20</td><td>2007-11-03</td></tr>
+          <tr><td>s02</td><td>Silla mod. XAX</td><td>25</td><td>2007-11-03</td></tr>
+          <tr class="new-row"><td>B02</td><td>Carrito</td><td>30.5</td><td>2007-11-04</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- PASO 5 -->
+  <div class="step">
+    <div class="step-number purple">05</div>
+    <div class="step-content purple">
+      <div class="step-title"><span class="op-tag alter">ALTER</span> Añadir columna Dirección</div>
+      <div class="step-desc">Se añade una nueva columna <strong>Direccion</strong> a la tabla. Las filas existentes tendrán valor NULL en esa columna.</div>
+      <div class="code-block">
+        <div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">SQL</span></div>
+        <pre><span class="kw">ALTER TABLE</span> <span class="tbl">Productosrenombrada</span>
+<span class="kw">ADD COLUMN</span> <span class="col">Direccion</span> <span class="kw2">TEXT</span>;</pre>
+      </div>
+      <div class="table-viz">
+        <table>
+          <tr><th>Codigo</th><th>Nombre</th><th>Precio</th><th>Fecha_de_Alta</th><th>Direccion</th></tr>
+          <tr><td>a01</td><td>Afilador</td><td>2.50</td><td>2007-11-02</td><td class="null-val">NULL</td></tr>
+          <tr><td>s01</td><td>Silla mod. ZAZ</td><td>20</td><td>2007-11-03</td><td class="null-val">NULL</td></tr>
+          <tr><td>s02</td><td>Silla mod. XAX</td><td>25</td><td>2007-11-03</td><td class="null-val">NULL</td></tr>
+          <tr><td>B02</td><td>Carrito</td><td>30.5</td><td>2007-11-04</td><td class="null-val">NULL</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- PASO 6 -->
+  <div class="step">
+    <div class="step-number purple">06</div>
+    <div class="step-content purple">
+      <div class="step-title"><span class="op-tag alter">ALTER</span> Modificar tipo de dato de Código</div>
+      <div class="step-desc">Se confirma que el campo <strong>Codigo</strong> sea de tipo TEXT. En SQLite ya lo era; en MySQL usaríamos MODIFY COLUMN:</div>
+      <div class="code-block">
+        <div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">MySQL</span></div>
+        <pre><span class="cmt">-- En MySQL:</span>
+<span class="kw">ALTER TABLE</span> <span class="tbl">Productosrenombrada</span>
+<span class="kw">MODIFY COLUMN</span> <span class="col">Codigo</span> <span class="kw2">TEXT</span>;</pre>
+      </div>
+      <div class="code-block" style="margin-top:10px">
+        <div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">SQLite (recrear tabla)</span></div>
+        <pre><span class="cmt">-- SQLite no soporta MODIFY COLUMN directamente.
+-- Ya es TEXT, así que no requiere cambio.</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- PASO 7 -->
+  <div class="step">
+    <div class="step-number red">07</div>
+    <div class="step-content red">
+      <div class="step-title"><span class="op-tag drop">DROP COLUMN</span> Eliminar columna Dirección</div>
+      <div class="step-desc">Se elimina la columna <strong>Direccion</strong> que añadimos en el paso 5.</div>
+      <div class="code-block">
+        <div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">MySQL / PostgreSQL</span></div>
+        <pre><span class="kw">ALTER TABLE</span> <span class="tbl">Productosrenombrada</span>
+<span class="kw">DROP COLUMN</span> <span class="col">Direccion</span>;</pre>
+      </div>
+      <div class="table-viz">
+        <table>
+          <tr><th>Codigo</th><th>Nombre</th><th>Precio</th><th>Fecha_de_Alta</th></tr>
+          <tr><td>a01</td><td>Afilador</td><td>2.50</td><td>2007-11-02</td></tr>
+          <tr><td>s01</td><td>Silla mod. ZAZ</td><td>20</td><td>2007-11-03</td></tr>
+          <tr><td>s02</td><td>Silla mod. XAX</td><td>25</td><td>2007-11-03</td></tr>
+          <tr><td>B02</td><td>Carrito</td><td>30.5</td><td>2007-11-04</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- PASO 8 -->
+  <div class="step">
+    <div class="step-number amber">08</div>
+    <div class="step-content amber">
+      <div class="step-title"><span class="op-tag rename">RENAME COLUMN</span> Renombrar campo Código</div>
+      <div class="step-desc">Se renombra la columna <strong>Codigo</strong> a <strong>Codigomodificado</strong>, manteniendo el tipo TEXT.</div>
+      <div class="code-block">
+        <div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">SQLite 3.25+ / PostgreSQL</span></div>
+        <pre><span class="kw">ALTER TABLE</span> <span class="tbl">Productosrenombrada</span>
+<span class="kw">RENAME COLUMN</span> <span class="col">Codigo</span> <span class="kw">TO</span> <span class="col">Codigomodificado</span>;</pre>
+      </div>
+      <div class="code-block" style="margin-top:10px">
+        <div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">MySQL</span></div>
+        <pre><span class="kw">ALTER TABLE</span> <span class="tbl">Productosrenombrada</span>
+<span class="kw">CHANGE COLUMN</span> <span class="col">Codigo</span> <span class="col">Codigomodificado</span> <span class="kw2">TEXT</span>;</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- PASO 9 -->
+  <div class="step">
+    <div class="step-number red">09</div>
+    <div class="step-content red">
+      <div class="step-title"><span class="op-tag drop">DROP TABLE</span> Eliminar la tabla</div>
+      <div class="step-desc">Paso final: se elimina la tabla <strong>Productosrenombrada</strong> completamente. ⚠️ Esta acción es irreversible.</div>
+      <div class="code-block">
+        <div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">SQL</span></div>
+        <pre><span class="kw">DROP TABLE</span> <span class="tbl">Productosrenombrada</span>;</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- PASO 10 — Resumen completo -->
+  <div class="step">
+    <div class="step-number">10</div>
+    <div class="step-content">
+      <div class="step-title">📋 Secuencia completa para Google Docs</div>
+      <div class="step-desc">Copia y pega todo este bloque en tu documento <em>Ejercicio 1 Base de Datos</em>:</div>
+      <div class="code-block">
+        <div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">SQL — SECUENCIA COMPLETA</span></div>
+        <pre><span class="cmt">-- 1. Crear la tabla</span>
+<span class="kw">CREATE TABLE</span> <span class="tbl">Productos1</span> (
+    <span class="col">Codigo</span>        <span class="kw2">TEXT</span>,
+    <span class="col">Nombre</span>        <span class="kw2">TEXT</span>,
+    <span class="col">Precio</span>        <span class="kw2">TEXT</span>,
+    <span class="col">Fecha_de_Alta</span> <span class="kw2">TEXT</span>
+);
+
+<span class="cmt">-- 2. Insertar 3 registros</span>
+<span class="kw">INSERT INTO</span> <span class="tbl">Productos1</span> <span class="kw">VALUES</span>
+    (<span class="str">'a01'</span>, <span class="str">'Afilador'</span>,       <span class="str">'2.50'</span>, <span class="str">'2007-11-02'</span>),
+    (<span class="str">'s01'</span>, <span class="str">'Silla mod. ZAZ'</span>, <span class="str">'20'</span>,   <span class="str">'2007-11-03'</span>),
+    (<span class="str">'s02'</span>, <span class="str">'Silla mod. XAX'</span>, <span class="str">'25'</span>,   <span class="str">'2007-11-03'</span>);
+
+<span class="cmt">-- 3. Renombrar tabla</span>
+<span class="kw">ALTER TABLE</span> <span class="tbl">Productos1</span> <span class="kw">RENAME TO</span> <span class="tbl">Productosrenombrada</span>;
+
+<span class="cmt">-- 4. Insertar un registro más</span>
+<span class="kw">INSERT INTO</span> <span class="tbl">Productosrenombrada</span> <span class="kw">VALUES</span>
+    (<span class="str">'B02'</span>, <span class="str">'Carrito'</span>, <span class="str">'30.5'</span>, <span class="str">'2007-11-04'</span>);
+
+<span class="cmt">-- 5. Añadir columna Direccion</span>
+<span class="kw">ALTER TABLE</span> <span class="tbl">Productosrenombrada</span> <span class="kw">ADD COLUMN</span> <span class="col">Direccion</span> <span class="kw2">TEXT</span>;
+
+<span class="cmt">-- 6. Confirmar tipo TEXT en Codigo (MySQL)</span>
+<span class="kw">ALTER TABLE</span> <span class="tbl">Productosrenombrada</span> <span class="kw">MODIFY COLUMN</span> <span class="col">Codigo</span> <span class="kw2">TEXT</span>;
+
+<span class="cmt">-- 7. Eliminar columna Direccion</span>
+<span class="kw">ALTER TABLE</span> <span class="tbl">Productosrenombrada</span> <span class="kw">DROP COLUMN</span> <span class="col">Direccion</span>;
+
+<span class="cmt">-- 8. Renombrar columna Codigo → Codigomodificado</span>
+<span class="kw">ALTER TABLE</span> <span class="tbl">Productosrenombrada</span>
+<span class="kw">RENAME COLUMN</span> <span class="col">Codigo</span> <span class="kw">TO</span> <span class="col">Codigomodificado</span>;
+
+<span class="cmt">-- 9. Eliminar la tabla</span>
+<span class="kw">DROP TABLE</span> <span class="tbl">Productosrenombrada</span>;</pre>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="final-note">
+  <div class="icon">💡</div>
+  <div>
+    <h3>Nota sobre compatibilidad SQL</h3>
+    <p>Los comandos <code>RENAME TO</code> y <code>RENAME COLUMN</code> funcionan en SQLite 3.25+ y PostgreSQL. En MySQL usa <code>RENAME TABLE</code> y <code>CHANGE COLUMN</code>. En versiones antiguas de SQLite para DROP COLUMN o MODIFY COLUMN debes recrear la tabla.</p>
+  </div>
+</div>
+
+</body>
+</html>
